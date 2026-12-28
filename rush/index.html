@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snooker 3D: สนุกเกอร์แบบไม่ต้องจองโต๊ะ</title>
+    <title>Snooker 3D: สอนแทงสนุกเกอร์ให้เห็นภาพ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,26 +13,92 @@
     <nav class="navbar">
         <a class="brand" href="#home">Snooker 3D</a>
         <div class="nav-links">
-            <a href="#balls">ลูก</a>
+            <a href="#tip">จุดแทง</a>
+            <a href="#cut">ความหนา</a>
+            <a href="#side">ชิ่ง</a>
+            <a href="#lab">โต๊ะฝึก</a>
             <a href="#rules">กติกา</a>
-            <a href="#play">ลงโต๊ะ</a>
         </div>
         <button id="sound" type="button">ปิดเสียง</button>
     </nav>
 
+    <!-- ปุ่มเปลี่ยนมุมกล้อง แสดงเฉพาะตอนอยู่ในบทเรียน -->
+    <div id="cams" class="cams" role="group" aria-label="มุมกล้อง"></div>
+
     <main>
         <header id="home" class="stage" data-stage="hero" data-nav="home">
             <div class="text">
-                <h1>สนุกเกอร์<br>แบบไม่ต้องจองโต๊ะ</h1>
-                <p>โต๊ะ 3 มิติที่ลูกชนกันจริง เลื่อนลงไปดูลูกใกล้ๆ เข้าใจกติกาแบบเห็นภาพ แล้วจับไม้ลงเล่นเอง</p>
+                <h1>แทงตรงไหน<br>ลูกหมุนแบบไหน</h1>
+                <p>ดูว่าลูกขาวหมุนยังไง ชนแล้วแยกไปมุมไหน ออกจากชิ่งยังไง จากทุกมุมกล้องแบบสโลว์โมชัน</p>
                 <div class="actions">
-                    <a class="button" href="#play">ลงโต๊ะเลย</a>
-                    <button id="break" class="button ghost" type="button">เปิดเกมใหม่</button>
+                    <a class="button" href="#tip">เริ่มบทแรก</a>
+                    <a class="button ghost" href="#lab">ไปโต๊ะฝึก</a>
                 </div>
             </div>
         </header>
 
-        <section id="balls" class="stage" data-stage="balls" data-nav="balls">
+        <section id="tip" class="stage" data-stage="tip" data-nav="tip">
+            <div class="text">
+                <h2>จุดแทงกำหนดว่าลูกขาวจะตาม หยุด หรือถอย</h2>
+                <div class="choices" data-lesson="tip"></div>
+                <div class="explain">
+                    <div id="tip-dial" class="dial" role="img" aria-label="จุดที่หัวไม้แตะลูกขาว"><i></i></div>
+                    <p id="tip-text" aria-live="polite"></p>
+                </div>
+                <button class="ghost" type="button" data-again="tip">ดูอีกที</button>
+            </div>
+        </section>
+
+        <section id="cut" class="stage" data-stage="cut" data-nav="cut">
+            <div class="text">
+                <h2>โดนหนาหรือบาง ลูกแยกคนละมุม</h2>
+                <div class="choices" data-lesson="cut"></div>
+                <p id="cut-text" aria-live="polite"></p>
+                <p class="key"><i class="white"></i> ลูกขาว <i class="yellow"></i> ลูกเป้าหมาย</p>
+                <button class="ghost" type="button" data-again="cut">ดูอีกที</button>
+            </div>
+        </section>
+
+        <section id="side" class="stage" data-stage="side" data-nav="side">
+            <div class="text">
+                <h2>ไซด์เปลี่ยนมุมตอนออกจากชิ่ง</h2>
+                <div class="choices" data-lesson="side"></div>
+                <div class="explain">
+                    <div id="side-dial" class="dial" role="img" aria-label="จุดที่หัวไม้แตะลูกขาว"><i></i></div>
+                    <p id="side-text" aria-live="polite"></p>
+                </div>
+                <button class="ghost" type="button" data-again="side">ดูอีกที</button>
+            </div>
+        </section>
+
+        <section id="lab" class="stage lab" data-stage="lab" data-nav="lab">
+            <h2 class="hidden-title">โต๊ะฝึก</h2>
+            <!-- พื้นที่ลากลูกและหมุนไม้ -->
+            <div id="pad" class="pad"></div>
+            <div class="panel">
+                <div id="lab-dial" class="dial" tabindex="0" role="application" aria-label="เลือกจุดแทงบนลูกขาว ใช้ปุ่มลูกศรเลื่อนได้"><i></i></div>
+                <div class="panel-main">
+                    <p id="lab-text" class="lab-text" aria-live="polite"></p>
+                    <div class="power">
+                        <label for="power">แรง</label>
+                        <input id="power" type="range" min="8" max="60" value="22">
+                        <button id="left" type="button" aria-label="หมุนไม้ไปซ้ายทีละนิด">&larr;</button>
+                        <button id="right" type="button" aria-label="หมุนไม้ไปขวาทีละนิด">&rarr;</button>
+                    </div>
+                    <div class="row">
+                        <button id="lab-fire" class="button" type="button">แทง</button>
+                        <button id="lab-help" type="button">เล็งให้</button>
+                        <button id="lab-back" type="button">ย้อนกลับ</button>
+                    </div>
+                </div>
+                <div class="panel-side">
+                    <div id="drills" class="row"></div>
+                    <p class="hint">ลากลูกเพื่อย้าย ลากที่ว่างเพื่อหมุนไม้ แตะลูกขาวซ้ายมือเพื่อเลือกจุดแทง</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules" class="stage" data-stage="balls" data-nav="rules">
             <div class="text">
                 <h2>เลือกลูก แล้วเข้าไปดูใกล้ๆ</h2>
                 <div id="picker" class="picker"></div>
@@ -46,7 +112,7 @@
             </div>
         </section>
 
-        <section id="rules">
+        <section id="how-to-score">
             <article class="stage" data-stage="map" data-nav="rules">
                 <div class="text">
                     <h2>อ่านโต๊ะให้ออกก่อน</h2>
@@ -79,40 +145,13 @@
                 </div>
             </article>
         </section>
-
-        <section id="play" class="stage play" data-stage="play" data-nav="play">
-            <h2 class="hidden-title">ลงโต๊ะเล่นเอง</h2>
-            <!-- พื้นที่ลากเพื่อเล็ง -->
-            <div id="pad" class="pad"></div>
-            <div class="board">
-                <div class="big"><span id="score">0</span> แต้ม</div>
-                <div>เบรก <b id="streak">0</b></div>
-                <div>สูงสุด <b id="best">0</b></div>
-                <div>พลาดได้อีก <b id="lives">5</b></div>
-                <div class="target"><i id="on-dot"></i> ต้องเล่น <b id="on-ball"></b></div>
-            </div>
-            <p id="message" class="message" aria-live="polite"></p>
-            <div class="controls">
-                <div class="power">
-                    <button id="left" type="button" aria-label="หมุนไม้ไปซ้ายทีละนิด">&larr;</button>
-                    <label for="power">แรง</label>
-                    <input id="power" type="range" min="0" max="100" value="96">
-                    <button id="right" type="button" aria-label="หมุนไม้ไปขวาทีละนิด">&rarr;</button>
-                </div>
-                <button id="fire" class="button" type="button">แทง</button>
-                <button id="assist" type="button">ช่วยเล็ง</button>
-                <button id="camera" type="button">มุมกล้อง: หลังไม้คิว</button>
-                <button id="restart" type="button">เริ่มใหม่</button>
-                <p class="hint">ลากซ้ายขวาเพื่อหมุนไม้ หรือแตะบนโต๊ะเพื่อเล็งไปจุดนั้น</p>
-            </div>
-        </section>
     </main>
 
     <footer>Rush Project, Discovery Piscine 42 Bangkok. ใช้ Three.js และฟอนต์ Kanit</footer>
 
     <script src="lib/three.min.js"></script>
     <script src="js/physics.js"></script>
-    <script src="js/rules.js"></script>
+    <script src="js/lessons.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/scene.js"></script>
     <script src="js/main.js"></script>

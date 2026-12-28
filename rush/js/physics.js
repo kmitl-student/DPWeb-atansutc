@@ -3,7 +3,9 @@
 
 const TABLE = { L: 35.7, W: 17.8 };   // พื้นที่เล่น
 const R = 0.2625;                     // รัศมีลูก
-const FRICTION = 2.6;                 // ความหน่วงของผ้า
+const FRICTION = 2.6;                 // ความหน่วงตอนลูกกลิ้ง
+const SLIDE = 19.6;                   // ความหน่วงตอนลูกไถลบนผ้า (แรงกว่ากลิ้งมาก)
+const MAX_TIP = 0.5;                  // แทงห่างจากกลางลูกได้ไม่เกินครึ่งรัศมี ไม่งั้นไม้ลื่น
 const BAULK = -TABLE.L / 2 + 7.37;    // เส้นเมือง
 
 // ค่า points ใช้เป็นตัวแทนสีด้วย: 0 = ขาว, 1 = แดง, 2-7 = ลูกสี
@@ -47,7 +49,20 @@ const CUSHIONS = [];
 });
 
 function newBall(points, x, z) {
-    return { points: points, x: x, z: z, vx: 0, vz: 0, potted: false };
+    // vx, vz = ความเร็วของลูก
+    // sx, sz = ความเร็วการกลิ้งที่ผิวลูก (กลิ้งพอดี = เท่ากับ vx, vz)
+    // side   = การหมุนรอบแกนตั้ง หรือที่เรียกว่าไซด์
+    return { points: points, x: x, z: z, vx: 0, vz: 0, sx: 0, sz: 0, side: 0, potted: false };
+}
+
+// แทงลูกขาว: tipX = จุดแทงซ้าย(-)/ขวา(+), tipY = ล่าง(-)/บน(+) หน่วยเป็นเท่าของรัศมี
+// ค่า 2.5 มาจากโมเมนต์ความเฉื่อยของทรงกลมตัน (2/5 m r^2)
+function strikeBall(b, dx, dz, speed, tipX, tipY) {
+    b.vx = dx * speed;
+    b.vz = dz * speed;
+    b.sx = 2.5 * tipY * b.vx;
+    b.sz = 2.5 * tipY * b.vz;
+    b.side = 2.5 * tipX * speed;
 }
 
 // ตั้งลูกครบชุดแบบเริ่มเกม: ลูกขาวอยู่ตัวแรกเสมอ
@@ -70,7 +85,7 @@ function speedOf(b) {
 }
 
 function isMoving(balls) {
-    return balls.some(function (b) { return !b.potted && speedOf(b) > 0; });
+    return balls.some(function (b) { return !b.potted && (speedOf(b) > 0 || b.sx !== 0 || b.sz !== 0); });
 }
 
 // คำนวณการเคลื่อนที่ 1 ก้าวเล็กๆ แล้วคืนรายการเหตุการณ์ที่เกิดขึ้น
@@ -79,14 +94,12 @@ function stepPhysics(balls, dt) {
     const live = balls.filter(function (b) { return !b.potted; });
 
     live.forEach(function (b) {
-        // 1) เคลื่อนที่ แล้วลดความเร็วจากแรงเสียดทาน
+        // 1) เคลื่อนที่ แล้วคิดแรงเสียดทานกับผ้า
         const speed = speedOf(b);
-        if (speed === 0) return;
+        if (speed === 0 && b.sx === 0 && b.sz === 0) return;
         b.x += b.vx * dt;
         b.z += b.vz * dt;
-        const k = Math.max(0, speed - FRICTION * dt) / speed;
-        b.vx *= k;
-        b.vz *= k;
+        rubCloth(b, dt);
 
         // 2) ลงหลุมหรือยัง (เงื่อนไขหลังกันลูกหลุดออกนอกโต๊ะ)
         const pocket = POCKETS.find(function (p) {
@@ -116,6 +129,31 @@ function stepPhysics(balls, dt) {
     return events;
 }
 
+// ถ้าความเร็วลูกกับความเร็วการกลิ้งไม่เท่ากัน แปลว่าลูกกำลังไถล
+// ผ้าจะดึงสองค่านี้เข้าหากัน นี่คือเหตุผลที่ลูกตามวิ่งต่อและลูกดึงถอยกลับ
+function rubCloth(b, dt) {
+    const ux = b.vx - b.sx, uz = b.vz - b.sz;
+    const slip = Math.hypot(ux, uz);
+    const change = 3.5 * SLIDE * dt;
+    if (slip > change) {
+        b.vx -= ux / slip * SLIDE * dt;
+        b.vz -= uz / slip * SLIDE * dt;
+        b.sx += ux / slip * 2.5 * SLIDE * dt;
+        b.sz += uz / slip * 2.5 * SLIDE * dt;
+    } else {
+        // เลิกไถลแล้ว: กลิ้งตามปกติและค่อยๆ ช้าลง
+        b.vx -= ux * 2 / 7;
+        b.vz -= uz * 2 / 7;
+        const v = speedOf(b);
+        const k = v ? Math.max(0, v - FRICTION * dt) / v : 0;
+        b.vx *= k;
+        b.vz *= k;
+        b.sx = b.vx;
+        b.sz = b.vz;
+    }
+    b.side -= Math.sign(b.side) * Math.min(Math.abs(b.side), 4 * dt);
+}
+
 function bounce(b, p, q, events) {
     const ex = q[0] - p[0], ez = q[1] - p[1];
     let t = ((b.x - p[0]) * ex + (b.z - p[1]) * ez) / (ex * ex + ez * ez);
@@ -130,6 +168,20 @@ function bounce(b, p, q, events) {
     if (vn < 0) {
         b.vx -= 1.78 * vn * ux;
         b.vz -= 1.78 * vn * uz;
+        // การกลิ้งเข้าหาขอบกลับทิศบางส่วน
+        const sn = b.sx * ux + b.sz * uz;
+        if (sn < 0) {
+            b.sx -= 1.6 * sn * ux;
+            b.sz -= 1.6 * sn * uz;
+        }
+        // ไซด์: ผิวลูกถูกับขอบ จึงผลักลูกออกข้าง มุมออกเลยเปลี่ยน
+        const tx = -uz, tz = ux;
+        const slip = b.vx * tx + b.vz * tz + b.side;
+        const grip = 0.25 * 1.78 * -vn;
+        const push = Math.max(-grip, Math.min(grip, slip * 2 / 7));
+        b.vx -= push * tx;
+        b.vz -= push * tz;
+        b.side -= 2.5 * push;
         events.push({ type: "cushion", ball: b, speed: -vn });
     }
 }
@@ -203,8 +255,9 @@ function findShot(balls, targets) {
             if (blocked) return;
             const score = cut * 2 - pd / 40 - gd / 60;
             if (!best || score > best.score) {
-                const need = Math.sqrt(2 * FRICTION * pd) + 5;
-                const speed = Math.sqrt(Math.pow(need / cut, 2) + 2 * FRICTION * gd);
+                // ลูกที่เริ่มจากไถลจะเหลือความเร็ว 5/7 เมื่อกลิ้ง จึงคูณ 1.4 เผื่อไว้
+                const need = 1.4 * Math.sqrt(2 * FRICTION * pd) + 4;
+                const speed = 1.4 * Math.sqrt(Math.pow(need / cut, 2) + 2 * FRICTION * gd);
                 best = { score: score, dx: dx, dz: dz, speed: Math.min(60, speed), ball: b, pocket: p };
             }
         });
@@ -222,6 +275,39 @@ function freeSpot(balls, self, x, z, stepX) {
     return [x, z];
 }
 
+// ลองแทงบนโต๊ะจำลองเพื่อหาเส้นทางล่วงหน้า ใช้วาดเส้นให้ดูก่อนแทงจริง
+// shot = { angle, speed, tipX, tipY }
+function predict(balls, shot, step) {
+    const copy = balls.map(function (b) { return Object.assign({}, b); });
+    const cue = copy[0];
+    const result = { cue: [[cue.x, cue.z]], object: [], ball: null, hit: null, objectPotted: false, cuePotted: false };
+    strikeBall(cue, Math.cos(shot.angle), Math.sin(shot.angle), shot.speed, shot.tipX, shot.tipY);
+    let target = null;
+    for (let i = 1; i < 9 / step && isMoving(copy); i++) {
+        stepPhysics(copy, step).forEach(function (e) {
+            if (e.type === "hit" && !target) {
+                target = e.a === cue ? e.b : e.a;
+                result.ball = balls[copy.indexOf(target)];
+                result.hit = [cue.x, cue.z];
+                // มุมแยก: ทิศของลูกเป้าหมายเทียบกับแนวแทง
+                const d = Math.atan2(target.vz, target.vx) - shot.angle;
+                result.cut = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * 180 / Math.PI;
+                result.cue.push([cue.x, cue.z]);
+                result.object.push([target.x, target.z]);
+            }
+        });
+        if (i % 12 === 0) {
+            if (!cue.potted) result.cue.push([cue.x, cue.z]);
+            if (target && !target.potted) result.object.push([target.x, target.z]);
+        }
+    }
+    result.cue.push([cue.x, cue.z]);
+    if (target) result.object.push([target.x, target.z]);
+    result.cuePotted = cue.potted;
+    result.objectPotted = Boolean(target && target.potted);
+    return result;
+}
+
 if (typeof module !== "undefined") {
-    module.exports = { TABLE, R, SPOTS, POCKETS, rackBalls, newBall, stepPhysics, isMoving, castAim, findShot, freeSpot, speedOf };
+    module.exports = { strikeBall, predict, MAX_TIP, TABLE, R, SPOTS, POCKETS, rackBalls, newBall, stepPhysics, isMoving, castAim, findShot, freeSpot, speedOf };
 }

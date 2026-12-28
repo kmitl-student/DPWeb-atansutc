@@ -61,11 +61,11 @@ function createView(canvas) {
             mesh.visible = true;
             // ลูกที่เพิ่งถูกตั้งคืนจะหล่นลงมาจากด้านบน
             b.lift = Math.max(0, (b.lift || 0) - 9 * dt);
-            const dx = b.x - mesh.position.x, dz = b.z - mesh.position.z;
-            const d = Math.hypot(dx, dz);
-            if (d > 0.0001 && d < 3) {
-                axis.set(dz / d, 0, -dx / d);
-                mesh.quaternion.premultiply(spin.setFromAxisAngle(axis, d / R));
+            // หมุนตามการกลิ้ง (sx, sz) และไซด์ (side) จึงเห็นลูกดึงหมุนถอยหลังจริงๆ
+            const turn = Math.hypot(b.sx, b.sz, b.side);
+            if (turn > 0.01 && dt > 0) {
+                axis.set(b.sz / turn, b.side / turn, -b.sx / turn);
+                mesh.quaternion.premultiply(spin.setFromAxisAngle(axis, turn * dt / R));
             }
             mesh.position.set(b.x, R + b.lift, b.z);
         });
@@ -108,9 +108,11 @@ function createView(canvas) {
     }
 
     // ---------- ไม้คิวและเส้นเล็ง ----------
-    function showCue(ball, dx, dz, pull) {
+    // tipX, tipY = จุดที่หัวไม้แตะลูก (ขวาของคนแทงคือทิศ -dz, dx)
+    function showCue(ball, dx, dz, pull, tipX, tipY) {
+        const depth = R * Math.sqrt(1 - tipX * tipX - tipY * tipY) + 0.02 + pull;
         cue.visible = true;
-        cue.position.set(ball.x - dx * (R + 0.08 + pull), R, ball.z - dz * (R + 0.08 + pull));
+        cue.position.set(ball.x - dx * depth - dz * tipX * R, R + tipY * R, ball.z - dz * depth + dx * tipX * R);
         cue.rotation.set(0, -Math.atan2(dz, dx), 0);
     }
 
@@ -130,6 +132,56 @@ function createView(canvas) {
     function hideCue() {
         cue.visible = false;
         aim.group.visible = false;
+    }
+
+    // ---------- เส้นทางลูก ----------
+    // วาดเป็นแถบบางๆ บนผ้า แต่ละชื่อมี 1 เส้น เรียกซ้ำจะวาดทับเส้นเดิม
+    const paths = {};
+    function showPath(name, points, color, opacity, wide) {
+        if (!paths[name]) {
+            paths[name] = new THREE.Mesh(new THREE.BufferGeometry(),
+                new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+            paths[name].frustumCulled = false;
+            scene.add(paths[name]);
+        }
+        const mesh = paths[name];
+        mesh.visible = points.length > 1;
+        if (!mesh.visible) return;
+        const spots = [], faces = [];
+        points.forEach(function (p, i) {
+            const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)];
+            const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            const nx = -(b[1] - a[1]) / d * wide / 2, nz = (b[0] - a[0]) / d * wide / 2;
+            spots.push(p[0] + nx, 0.02, p[1] + nz, p[0] - nx, 0.02, p[1] - nz);
+            if (i) faces.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+        });
+        mesh.geometry.dispose();
+        mesh.geometry = new THREE.BufferGeometry();
+        mesh.geometry.setAttribute("position", new THREE.Float32BufferAttribute(spots, 3));
+        mesh.geometry.setIndex(faces);
+        mesh.material.color.set(color);
+        mesh.material.opacity = opacity;
+    }
+
+    // วงกลมบอกตำแหน่ง: ghost = จุดที่ลูกขาวชน, stop = จุดที่ลูกขาวหยุด
+    const rings = {};
+    ["ghost", "stop"].forEach(function (name) {
+        const m = new THREE.Mesh(new THREE.RingGeometry(name === "stop" ? R * 0.65 : R - 0.05, R, 40),
+            new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2;
+        m.visible = false;
+        scene.add(m);
+        rings[name] = m;
+    });
+    function showRing(name, point) {
+        rings[name].visible = Boolean(point);
+        if (point) rings[name].position.set(point[0], 0.03, point[1]);
+    }
+
+    function clearPaths() {
+        Object.keys(paths).forEach(function (k) { paths[k].visible = false; });
+        showRing("ghost", null);
+        showRing("stop", null);
     }
 
     // แปลงจุดที่แตะบนจอเป็นตำแหน่งบนโต๊ะ
@@ -160,7 +212,7 @@ function createView(canvas) {
 
     return {
         lowerQuality,
-        setBalls, syncBalls, moveCamera, topShot, showCue, showAim, hideCue, pointOnTable,
+        setBalls, syncBalls, moveCamera, topShot, showCue, showAim, hideCue, showPath, showRing, clearPaths, pointOnTable,
         render: function (time) {
             if (!calm) dust.rotation.y = time * 0.01;
             renderer.render(scene, camera);
