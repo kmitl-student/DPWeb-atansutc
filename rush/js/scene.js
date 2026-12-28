@@ -101,10 +101,10 @@ function createView(canvas) {
         const t = 2 * Math.tan(19 * Math.PI / 180);
         if (camera.aspect < 1) {
             const h = Math.max((TABLE.L + 16) / t, (TABLE.W + 5) / t / camera.aspect);
-            return { pos: [-0.5, h, 0], look: [0, 0, 0], tall: 1, syTall: 0.06 };
+            return { pos: [-4, h, 0], look: [0, 0, 0], tall: 1, syTall: 0.06 };
         }
         const h = Math.max((TABLE.W + 11) / t, (TABLE.L + 6) / t / camera.aspect);
-        return { pos: [0, h, 0.5], look: [0, 0, 0], sy: 0.08 };
+        return { pos: [0, h, 4], look: [0, 0, 0], sy: 0.08 };
     }
 
     // ---------- ไม้คิวและเส้นเล็ง ----------
