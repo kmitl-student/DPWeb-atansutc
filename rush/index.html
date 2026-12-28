@@ -3,86 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>สนุกเกอร์สำหรับมือใหม่</title>
+    <title>Snooker 3D: สนุกเกอร์แบบไม่ต้องจองโต๊ะ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- เมนู: ติดอยู่ด้านบนด้วย position: sticky ใน style.css -->
+    <!-- โต๊ะ 3 มิติ อยู่ด้านหลังเนื้อหาตลอดเวลา -->
+    <canvas id="table" aria-hidden="true"></canvas>
+
     <nav class="navbar">
-        <a class="brand" href="#home">Snooker 101</a>
+        <a class="brand" href="#home">Snooker 3D</a>
         <div class="nav-links">
-            <a href="#balls">ลูกและแต้ม</a>
+            <a href="#balls">ลูก</a>
             <a href="#rules">กติกา</a>
-            <a href="#quiz">ควิซ</a>
+            <a href="#play">ลงโต๊ะ</a>
         </div>
-        <button id="theme-btn" type="button">โหมดมืด</button>
+        <button id="sound" type="button">ปิดเสียง</button>
     </nav>
 
-    <header id="home" class="hero">
-        <div>
-            <h1>สนุกเกอร์<span class="nowrap">สำหรับมือใหม่</span></h1>
-            <p>รู้จักลูกทุกสี เข้าใจกติกาพื้นฐาน แล้วลองทำควิซดูว่าพร้อมลงโต๊ะหรือยัง</p>
-            <a class="button" href="#balls">เริ่มเรียนรู้</a>
-        </div>
-        <img src="images/table.svg" alt="โต๊ะสนุกเกอร์มองจากด้านบน แสดงตำแหน่งลูกตอนเริ่มเกม">
-    </header>
-
     <main>
-        <section id="balls">
-            <h2>ลูกและแต้ม</h2>
-            <p>บนโต๊ะมีลูกแดง 15 ลูก ลูกสี 6 ลูก และลูกขาวสำหรับแทง 1 ลูก กดที่ลูกเพื่อดูรายละเอียด</p>
-            <!-- script.js สร้างปุ่มลูกแต่ละสีใส่ตรงนี้ -->
-            <div id="ball-list" class="ball-list"></div>
-            <div id="ball-info" class="ball-info" aria-live="polite"></div>
-        </section>
+        <header id="home" class="stage" data-stage="hero" data-nav="home">
+            <div class="text">
+                <h1>สนุกเกอร์<br>แบบไม่ต้องจองโต๊ะ</h1>
+                <p>โต๊ะ 3 มิติที่ลูกชนกันจริง เลื่อนลงไปดูลูกใกล้ๆ เข้าใจกติกาแบบเห็นภาพ แล้วจับไม้ลงเล่นเอง</p>
+                <div class="actions">
+                    <a class="button" href="#play">ลงโต๊ะเลย</a>
+                    <button id="break" class="button ghost" type="button">เปิดเกมใหม่</button>
+                </div>
+            </div>
+        </header>
 
-        <section id="rules">
-            <h2>กติกาพื้นฐาน</h2>
-            <ol class="steps">
-                <li>
-                    <h3>ตบแดงก่อน</h3>
-                    <p>เริ่มตาด้วยการแทงลูกขาวไปโดนลูกแดง ตบแดงลงได้ลูกละ 1 แต้ม</p>
-                </li>
-                <li>
-                    <h3>แดงลงแล้วเล่นลูกสี</h3>
-                    <p>เลือกลูกสีได้ 1 ลูก ถ้าลงจะได้แต้มตามสี แล้วลูกสีนั้นถูกนำกลับมาตั้งที่จุดเดิม</p>
-                </li>
-                <li>
-                    <h3>สลับแดงกับสีไปเรื่อยๆ</h3>
-                    <p>เล่นต่อได้จนกว่าจะตบพลาดหรือฟาวล์ ส่วนลูกแดงที่ลงแล้วไม่ต้องนำกลับมาตั้ง</p>
-                </li>
-                <li>
-                    <h3>แดงหมดแล้วเก็บสีตามลำดับ</h3>
-                    <p>เหลือง เขียว น้ำตาล น้ำเงิน ชมพู ดำ รอบนี้ลูกที่ลงถูกต้องจะไม่กลับมาตั้งอีก</p>
-                </li>
-            </ol>
-
-            <div class="foul">
-                <h3>แบบนี้คือฟาวล์</h3>
-                <ul>
-                    <li>ลูกขาวลงหลุม</li>
-                    <li>แทงไม่โดนลูกไหนเลย</li>
-                    <li>ลูกขาวไปโดนลูกที่ไม่ใช่ลูกเป้าหมายก่อน</li>
-                </ul>
-                <p>คู่ต่อสู้ได้อย่างน้อย 4 แต้ม และสูงสุด 7 แต้มถ้าลูกที่เกี่ยวข้องมีค่ามากกว่า 4</p>
+        <section id="balls" class="stage" data-stage="balls" data-nav="balls">
+            <div class="text">
+                <h2>เลือกลูก แล้วเข้าไปดูใกล้ๆ</h2>
+                <div id="picker" class="picker"></div>
+                <div class="ball-card" aria-live="polite">
+                    <strong id="ball-points"></strong>
+                    <div>
+                        <h3 id="ball-name"></h3>
+                        <p id="ball-text"></p>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section id="quiz">
-            <h2>ควิซ 5 ข้อ</h2>
-            <p>เลือกคำตอบให้ครบทุกข้อ แล้วกดตรวจคำตอบ</p>
-            <!-- script.js สร้างคำถามใส่ตรงนี้ -->
-            <form id="quiz-form">
-                <div id="questions"></div>
-                <button class="button" type="submit">ตรวจคำตอบ</button>
-                <button id="reset-btn" class="button secondary" type="button">เริ่มใหม่</button>
-                <p id="result" class="result" aria-live="polite"></p>
-            </form>
+        <section id="rules">
+            <article class="stage" data-stage="map" data-nav="rules">
+                <div class="text">
+                    <h2>อ่านโต๊ะให้ออกก่อน</h2>
+                    <p>ฝั่งซ้ายคือเมือง ลูกขาวเริ่มจากในตัว D ฝั่งขวาคือกองแดง 15 ลูก มีชมพูอยู่ข้างหน้าและดำอยู่ข้างหลัง</p>
+                    <img src="images/table.svg" alt="แผนผังโต๊ะสนุกเกอร์มองจากด้านบน แสดงตำแหน่งลูกตอนเริ่มเกม">
+                </div>
+            </article>
+            <article class="stage" data-stage="red" data-nav="rules">
+                <div class="text">
+                    <h2>ตบแดงก่อนเสมอ</h2>
+                    <p>แดงลงได้ลูกละ 1 แต้ม และได้สิทธิ์เล่นลูกสีต่ออีก 1 ลูก แดงที่ลงแล้วไม่กลับขึ้นมาอีก</p>
+                </div>
+            </article>
+            <article class="stage" data-stage="color" data-nav="rules">
+                <div class="text">
+                    <h2>แล้วเลือกสีที่แต้มคุ้ม</h2>
+                    <p>ลูกสีลงได้แต้มตามค่าของมัน แล้วถูกตั้งกลับที่จุดเดิม จากนั้นกลับไปตบแดง สลับกันจนกว่าจะพลาด</p>
+                </div>
+            </article>
+            <article class="stage" data-stage="order" data-nav="rules">
+                <div class="text">
+                    <h2>แดงหมด เก็บสีตามลำดับ</h2>
+                    <p>เหลือง เขียว น้ำตาล น้ำเงิน ชมพู แล้วปิดด้วยดำ รอบนี้ลูกที่ลงถูกต้องจะไม่ถูกตั้งกลับ</p>
+                </div>
+            </article>
+            <article class="stage" data-stage="foul" data-nav="rules">
+                <div class="text">
+                    <h2>ลูกขาวลงหลุมคือฟาวล์</h2>
+                    <p>แทงไม่โดนอะไรเลยหรือโดนผิดลูกก่อนก็ฟาวล์เหมือนกัน คู่ต่อสู้ได้อย่างน้อย 4 แต้ม สูงสุด 7 แต้ม</p>
+                </div>
+            </article>
+        </section>
+
+        <section id="play" class="stage play" data-stage="play" data-nav="play">
+            <h2 class="hidden-title">ลงโต๊ะเล่นเอง</h2>
+            <!-- พื้นที่ลากเพื่อเล็ง -->
+            <div id="pad" class="pad"></div>
+            <div class="board">
+                <div class="big"><span id="score">0</span> แต้ม</div>
+                <div>เบรก <b id="streak">0</b></div>
+                <div>สูงสุด <b id="best">0</b></div>
+                <div>พลาดได้อีก <b id="lives">5</b></div>
+                <div class="target"><i id="on-dot"></i> ต้องเล่น <b id="on-ball"></b></div>
+            </div>
+            <p id="message" class="message" aria-live="polite"></p>
+            <div class="controls">
+                <div class="power">
+                    <button id="left" type="button" aria-label="หมุนไม้ไปซ้ายทีละนิด">&larr;</button>
+                    <label for="power">แรง</label>
+                    <input id="power" type="range" min="0" max="100" value="96">
+                    <button id="right" type="button" aria-label="หมุนไม้ไปขวาทีละนิด">&rarr;</button>
+                </div>
+                <button id="fire" class="button" type="button">แทง</button>
+                <button id="assist" type="button">ช่วยเล็ง</button>
+                <button id="camera" type="button">มุมกล้อง: หลังไม้คิว</button>
+                <button id="restart" type="button">เริ่มใหม่</button>
+                <p class="hint">ลากซ้ายขวาเพื่อหมุนไม้ หรือแตะบนโต๊ะเพื่อเล็งไปจุดนั้น</p>
+            </div>
         </section>
     </main>
 
-    <footer>Rush Project &middot; Discovery Piscine, 42 Bangkok</footer>
+    <footer>Rush Project, Discovery Piscine 42 Bangkok. ใช้ Three.js และฟอนต์ Kanit</footer>
 
-    <script src="script.js"></script>
+    <script src="lib/three.min.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>
