@@ -1,0 +1,74 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 48px 16px;
+    font-family: "Segoe UI", sans-serif;
+    text-align: center;
+    color: #2d2a4a;
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+}
+
+h1 {
+    margin: 0 0 20px;
+    color: white;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#new {
+    padding: 12px 36px;
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    background: #6c5ce7;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+#new:hover {
+    transform: translateY(-2px);
+}
+
+#ft_list {
+    max-width: 480px;
+    margin: 28px auto 0;
+    text-align: left;
+}
+
+#ft_list:empty::after {
+    content: "No tasks yet. Click New to add one.";
+    display: block;
+    text-align: center;
+    color: #2d2a4a;
+}
+
+#ft_list div {
+    margin-bottom: 12px;
+    padding: 16px 20px;
+    background: white;
+    border-left: 6px solid #6c5ce7;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: transform 0.2s;
+    animation: appear 0.3s ease;
+}
+
+#ft_list div:hover {
+    transform: translateX(6px);
+    border-left-color: #ff6b81;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
