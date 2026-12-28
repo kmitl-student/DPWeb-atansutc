@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 512" role="img" aria-label="โต๊ะสนุกเกอร์พร้อมลูกตั้งต้น">
+<rect width="960" height="512" rx="26" fill="#5b3420"/><rect x="22" y="22" width="916" height="468" rx="10" fill="#0c5236"/><rect x="34" y="34" width="892" height="444" fill="#177a50"/>
+<path d="M218 34V478M218 183A73 73 0 0 0 218 329" fill="none" stroke="#e9f3ec" stroke-width="2"/>
+<circle cx="34" cy="34" r="17" fill="#101010"/>
+<circle cx="34" cy="478" r="17" fill="#101010"/>
+<circle cx="480" cy="34" r="17" fill="#101010"/>
+<circle cx="480" cy="478" r="17" fill="#101010"/>
+<circle cx="926" cy="34" r="17" fill="#101010"/>
+<circle cx="926" cy="478" r="17" fill="#101010"/>
+<circle cx="218.0" cy="183.0" r="8.5" fill="#0b9b4a"/><circle cx="215.0" cy="180.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="218.0" cy="256.0" r="8.5" fill="#7a4420"/><circle cx="215.0" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="218.0" cy="329.0" r="8.5" fill="#f4cf2a"/><circle cx="215.0" cy="326.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="480.0" cy="256.0" r="8.5" fill="#1d5fd0"/><circle cx="477.0" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="703.0" cy="256.0" r="8.5" fill="#f29ab8"/><circle cx="700.0" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="845.0" cy="256.0" r="8.5" fill="#151515"/><circle cx="842.0" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="721.0" cy="256.0" r="8.5" fill="#cf2027"/><circle cx="718.0" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="735.8" cy="247.4" r="8.5" fill="#cf2027"/><circle cx="732.8" cy="244.4" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="735.8" cy="264.6" r="8.5" fill="#cf2027"/><circle cx="732.8" cy="261.6" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="750.6" cy="238.8" r="8.5" fill="#cf2027"/><circle cx="747.6" cy="235.8" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="750.6" cy="256.0" r="8.5" fill="#cf2027"/><circle cx="747.6" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="750.6" cy="273.2" r="8.5" fill="#cf2027"/><circle cx="747.6" cy="270.2" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="765.4" cy="230.2" r="8.5" fill="#cf2027"/><circle cx="762.4" cy="227.2" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="765.4" cy="247.4" r="8.5" fill="#cf2027"/><circle cx="762.4" cy="244.4" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="765.4" cy="264.6" r="8.5" fill="#cf2027"/><circle cx="762.4" cy="261.6" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="765.4" cy="281.8" r="8.5" fill="#cf2027"/><circle cx="762.4" cy="278.8" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="780.2" cy="221.6" r="8.5" fill="#cf2027"/><circle cx="777.2" cy="218.6" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="780.2" cy="238.8" r="8.5" fill="#cf2027"/><circle cx="777.2" cy="235.8" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="780.2" cy="256.0" r="8.5" fill="#cf2027"/><circle cx="777.2" cy="253.0" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="780.2" cy="273.2" r="8.5" fill="#cf2027"/><circle cx="777.2" cy="270.2" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="780.2" cy="290.4" r="8.5" fill="#cf2027"/><circle cx="777.2" cy="287.4" r="2.2" fill="#fff" opacity=".75"/>
+<circle cx="183.0" cy="284.0" r="8.5" fill="#fffdf4"/><circle cx="180.0" cy="281.0" r="2.2" fill="#fff" opacity=".75"/>
+</svg>
